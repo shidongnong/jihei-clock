@@ -2,8 +2,8 @@
 # 极黑时钟 —— 无 Gradle 的手工构建脚本（aapt2 + javac + d8 + apksigner）
 set -euo pipefail
 
-export JAVA_HOME="${JAVA_HOME:-$HOME/jdk/jdk-17.0.21.1+2}"
-export ANDROID_SDK_ROOT="${ANDROID_SDK_ROOT:-$HOME/sdk}"
+export JAVA_HOME="${JAVA_HOME:-/home/user/jdk/jdk-17.0.21.1+2}"
+export ANDROID_SDK_ROOT="${ANDROID_SDK_ROOT:-/home/user/sdk}"
 BT="$ANDROID_SDK_ROOT/build-tools/34.0.0"
 PLATFORM="$ANDROID_SDK_ROOT/platforms/android-36/android.jar"
 PATH="$JAVA_HOME/bin:$PATH"
@@ -55,8 +55,8 @@ if [ ! -f keystore.jks ]; then
 fi
 "$BT/apksigner" sign --ks keystore.jks --ks-pass pass:darkclock --key-pass pass:darkclock \
   --v1-signing-enabled true --v2-signing-enabled true \
-  --out "极黑时钟-v4.1.apk" "$OUT/aligned.apk"
+  --out "极黑时钟-v4.5.apk" "$OUT/aligned.apk"
 
-"$BT/apksigner" verify --print-certs "极黑时钟-v4.1.apk" | head -3
-echo "OK -> $(pwd)/极黑时钟-v4.1.apk"
-ls -lh "极黑时钟-v4.1.apk"
+"$BT/apksigner" verify --print-certs "极黑时钟-v4.5.apk" | head -3
+echo "OK -> $(pwd)/极黑时钟-v4.5.apk"
+ls -lh "极黑时钟-v4.5.apk"

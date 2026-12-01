@@ -3,6 +3,7 @@ package com.darkclock.minimal;
 import android.app.AlertDialog;
 import android.content.Context;
 import android.content.DialogInterface;
+import android.content.Intent;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
@@ -82,6 +83,8 @@ public class ClockView extends View {
     private final Rect tmp = new Rect();
     private final Rect dateBox = new Rect();
     private final Rect secBox = new Rect();
+    // v4.2：日历行（表头文字）的命中区域，单击它进入日历查看界面
+    private final Rect headerHit = new Rect();
 
     private Host host;
 
@@ -128,6 +131,12 @@ public class ClockView extends View {
 
             @Override
             public boolean onSingleTapConfirmed(MotionEvent e) {
+                // v4.2：单击「日历」那一行文字 → 进入日历查看界面
+                if (!overlayVisible && headerHit.width() > 0
+                        && headerHit.contains((int) e.getX(), (int) e.getY())) {
+                    openCalendar();
+                    return true;
+                }
                 if (!overlayVisible && host != null) {
                     host.onBrightnessCycle();
                 }
@@ -147,6 +156,18 @@ public class ClockView extends View {
         host = h;
     }
 
+    /** v4.2：打开日历查看界面。 */
+    private void openCalendar() {
+        try {
+            Intent i = new Intent(getContext(), CalendarActivity.class);
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            getContext().startActivity(i);
+        } catch (Exception e) {
+            android.util.Log.e("DarkClock", "calendar fail", e);
+        }
+    }
+
+    /** v4.2：锁屏时只显示时钟，触摸一律吞掉，解锁后才能操作。 */
     public void setBatteryLevel(int pct) {
         if (pct != batteryPct) {
             batteryPct = pct;
@@ -650,6 +671,10 @@ public class ClockView extends View {
                 c.drawText(line2, l2Left, l2Top + topFs * 0.92f, lp);
                 inkText(lp, line2, l2Left, l2Top + topFs * 0.92f, false);
             }
+            float hw = Math.max(head1W, head2W);
+            float hl = (contentW - hw) / 2f;
+            headerHit.set((int) (ox + hl), (int) (oy + headerTop),
+                    (int) (ox + hl + hw), (int) (oy + headerTop + headH));
             lp.setLetterSpacing(0f);
         }
 
@@ -912,6 +937,9 @@ public class ClockView extends View {
                 c.drawText(line2, contentW / 2f, headerTop + lineH + dateSize * 0.92f, lp);
                 inkText(lp, line2, contentW / 2f, headerTop + lineH + dateSize * 0.92f, true);
             }
+            float hw2 = Math.max(line1W, line2W);
+            headerHit.set((int) (ox + contentW / 2f - hw2 / 2f), (int) (oy + headerTop),
+                    (int) (ox + contentW / 2f + hw2 / 2f), (int) (oy + headerTop + headerH));
             lp.setLetterSpacing(0f);
             lp.setTextAlign(Paint.Align.LEFT);
         }
